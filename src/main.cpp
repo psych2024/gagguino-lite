@@ -75,6 +75,7 @@ void setGlobalMode(GagguinoMode new_mode) {
     pid.SetMode(MANUAL);
     pwm_output = 0;
     pid.SetTunings(BREW_KP, BREW_KI, BREW_KD);
+    pid.SetMode(AUTOMATIC);
 
   } else if (new_mode == STEAM) {
     lcd.plot_temp_graph(STEAM);
@@ -83,6 +84,7 @@ void setGlobalMode(GagguinoMode new_mode) {
     pid.SetMode(MANUAL);
     pwm_output = 0;
     pid.SetTunings(STEAM_KP, STEAM_KI, STEAM_KD);
+    pid.SetMode(AUTOMATIC);
   }
   
   MODE = new_mode;
@@ -91,6 +93,7 @@ void setGlobalMode(GagguinoMode new_mode) {
 void update_temperature(void) {
   double new_reading = thermocouple.readCelsius();
   if (isnan(new_reading)) {
+    temp_reading = -1;
     setGlobalMode(INVALID);
     return;
   }
@@ -150,24 +153,7 @@ void loop()
     } else if (MODE == WARMUP) {
       relayOnTime = PWM_WINDOW_MS;
     } else {
-      // add 0.3 as hysteresis
-      // if (temp_setpoint - temp_reading >= PID_BLEND_DELTA_LO + 0.3) {
-      //   pid.SetMode(MANUAL);
-      // }
-
-      if (temp_setpoint - temp_reading < PID_BLEND_DELTA_LO) {
-        pid.SetMode(AUTOMATIC);
-      }
-
-      if (temp_reading >= temp_setpoint - PID_BLEND_DELTA_HI) {
-          relayOnTime = static_cast<unsigned long>(pwm_output);
-      } else {
-        float alpha = ((temp_setpoint - PID_BLEND_DELTA_HI) - temp_reading) / float(PID_BLEND_DELTA_LO - PID_BLEND_DELTA_HI);
-        alpha = min(alpha, 1.0);
-        alpha = max(0, alpha);
-
-        relayOnTime = alpha * PWM_WINDOW_MS + (1.0f - alpha) * pwm_output;
-      }
+      relayOnTime = static_cast<unsigned long>(pwm_output);
     }
 
     relayPrevMills = currentMillis;
@@ -195,7 +181,7 @@ void loop()
     } else {
       Serial.print(temp_reading);
       Serial.print(" ");
-      Serial.println(float(relayOnTime / PWM_WINDOW_MS) * 100);
+      Serial.println(relayOnTime * 100 / PWM_WINDOW_MS);
     }
     
     if (lcd.check_toggled_mode()) {
@@ -214,7 +200,7 @@ void loop()
       float status = (temp_reading / WARMUP_THRESHOLD_CELCIUS) * 100;
       lcd.update_warmup_status(static_cast<uint8_t>(status));
     } else {
-      lcd.plot_temperature_reading(MODE, temp_reading, static_cast<uint16_t>((relayOnTime / PWM_WINDOW_MS) * 100));
+      lcd.plot_temperature_reading(MODE, temp_reading, static_cast<uint16_t>(relayOnTime * 100 / PWM_WINDOW_MS));
     }
   }
 

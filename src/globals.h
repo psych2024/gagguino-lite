@@ -1,8 +1,6 @@
 #pragma once
 
 #define WARMUP_THRESHOLD_CELCIUS 94
-#define PID_BLEND_DELTA_LO 1.5
-#define PID_BLEND_DELTA_HI 0.5
 
 #define BREW_KP 30
 #define BREW_KI 2

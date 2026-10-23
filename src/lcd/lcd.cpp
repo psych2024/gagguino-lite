@@ -116,7 +116,7 @@ void LCD::plot_points(GagguinoMode mode, int color)
         y_pos += y_plot_min;
         y_pos = min(y_pos, y_plot_max - POINT_HEIGHT - 1);
         y_pos = max(y_pos, y_plot_min + POINT_HEIGHT + 1);
-        tft.fillRect(x_plot_min + i * POINT_WIDTH, y_pos, POINT_WIDTH, POINT_HEIGHT, color);
+        tft.fillRect(x_plot_min + 1 + i * POINT_WIDTH, y_pos, POINT_WIDTH, POINT_HEIGHT, color);
     }
 }
 
@@ -161,10 +161,12 @@ void LCD::plot_temperature_reading(GagguinoMode mode, float reading, uint16_t pi
 
 void LCD::poll_touchscreen()
 {
-    if (touchscreen.touched())
+    bool touched = touchscreen.touched();
+    if (touched && !previously_touched)
     {
         touch_count++;
     }
+    previously_touched = touched;
 }
 
 void LCD::draw_loading_screen() {
@@ -256,7 +258,7 @@ void LCD::plot_temp_graph(GagguinoMode mode) {
     // draw y axis
     tft.drawLine(x_plot_min, y_plot_min, x_plot_min, y_plot_max, ILI9341_WHITE);
 
-    max_points = min(128, (x_plot_max - x_plot_min) / float(POINT_WIDTH));
+    max_points = min(128, (x_plot_max - x_plot_min - 1) / float(POINT_WIDTH));
     memset(buffer, 0, sizeof(buffer));
     buff_len = 0;
     buff_pos = 0;

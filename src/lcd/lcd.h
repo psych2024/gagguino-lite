@@ -40,6 +40,7 @@ private:
     const int16_t MARGIN_BOTTOM = 10;
     const int16_t MARGIN_RIGHT = 10;
     uint16_t touch_count = 0;
+    bool previously_touched = false;
 
     uint16_t LOADING_ART_HEIGHT = 0;
     uint16_t LOADING_ART_WIDTH = -1;
