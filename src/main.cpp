@@ -12,7 +12,6 @@
 
 GagguinoMode MODE = INVALID;
 
-// Variable
 double temp_reading = -1;
 double temp_setpoint, pwm_output;
 unsigned long relayPrevMills = 0;
@@ -33,7 +32,6 @@ enum RoastLevel
 };
 RoastLevel level = GENERAL;
 
-// PID Controller
 PID pid(&temp_reading, &pwm_output, &temp_setpoint, 0, 0, 0, P_ON_E, DIRECT);
 
 float get_temp_setpoint_for_roast(RoastLevel level)
@@ -82,9 +80,8 @@ void setGlobalMode(GagguinoMode new_mode) {
     temp_setpoint = STEAM_TEMP_SETPOINT;
 
     pid.SetMode(MANUAL);
-    pwm_output = 0;
+    pwm_output = PWM_WINDOW_MS;
     pid.SetTunings(STEAM_KP, STEAM_KI, STEAM_KD);
-    pid.SetMode(AUTOMATIC);
   }
   
   MODE = new_mode;
@@ -97,6 +94,7 @@ void update_temperature(void) {
     setGlobalMode(INVALID);
     return;
   }
+  new_reading -= TEMP_OFFSET_C;
 
   if (MODE == INVALID) {
     setGlobalMode(WARMUP);
@@ -140,6 +138,11 @@ void loop()
     
     if (temp_reading >= WARMUP_THRESHOLD_CELCIUS && MODE == WARMUP) {
       setGlobalMode(BREW);
+    }
+    if (MODE == STEAM && pid.GetMode() == MANUAL &&
+        temp_reading >= STEAM_TEMP_SETPOINT - STEAM_PID_BAND_C) {
+      pwm_output = 0;
+      pid.SetMode(AUTOMATIC);
     }
     pid.Compute();
   }

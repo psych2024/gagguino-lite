@@ -1,21 +1,26 @@
 #pragma once
 
-#define WARMUP_THRESHOLD_CELCIUS 94
+// Boiler-mounted thermocouple reads hotter than the water at the group head.
+// Subtracted from every reading, so all temperatures below are water temperatures.
+#define TEMP_OFFSET_C 7
 
-#define BREW_KP 30
-#define BREW_KI 2
-#define BREW_KD 20
+#define WARMUP_THRESHOLD_CELCIUS 85
+
+#define BREW_KP 60
+#define BREW_KI 4
+#define BREW_KD 50
 #define BREW_GRAPH_TEMP_MIN 80
 #define BREW_GRAPH_TEMP_MAX 120
 
 #define STEAM_KP 100
 #define STEAM_KI 10
-#define STEAM_KD 0
+#define STEAM_KD 25
 #define STEAM_GRAPH_TEMP_MIN 100
-#define STEAM_GRAPH_TEMP_MAX 140
-#define STEAM_TEMP_SETPOINT 135.f
+#define STEAM_GRAPH_TEMP_MAX 160
+#define STEAM_TEMP_SETPOINT 150.f
+#define STEAM_PID_BAND_C 7
 
-#define EMA_ALPHA 0.1
+#define EMA_ALPHA 0.25
 
 #define PID_PERIOD_MS 500
 #define PWM_WINDOW_MS 1000
