@@ -20,7 +20,7 @@ layer_h      = 0.2;   // chamfer is stepped in whole layers so it prints exactly
 /* [Magnets] */
 magnet_d       = 10;   // 10 x 2 mm N52 discs
 magnet_h       = 2;
-magnet_clear_d = 0.3;  // pocket oversize so the magnets drop in
+magnet_clear_d = 0.1;  // pocket oversize; snug so a steel nozzle can't lift the magnets
 magnet_clear_h = 0.2;
 
 /* [Solder-joint relief] */
