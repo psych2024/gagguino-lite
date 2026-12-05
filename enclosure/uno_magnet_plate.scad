@@ -12,8 +12,8 @@
 // drop the magnets in, resume. The next layers seal them in.
 
 /* [Plate] */
-floor_t      = 0.6;   // solid skin facing the machine, under pockets and magnets
-top_skin     = 0.4;   // plastic sealed over the magnets
+floor_t      = 0.4;   // solid skin facing the machine, under the magnets
+top_skin     = 0.4;   // plastic sealed over the magnets, under the pin pockets
 edge_chamfer = 0.6;   // shadow-line chamfer on the machine-side edge
 layer_h      = 0.2;   // chamfer is stepped in whole layers so it prints exactly
 
@@ -26,17 +26,18 @@ magnet_clear_h = 0.2;
 /* [Solder-joint relief] */
 pocket_margin = 0.8;   // clearance around each through-hole pad
 min_wall      = 0.8;   // thinnest wall allowed between a pocket and the plate edge
+relief_depth  = 2.6;   // pin pockets sit above the magnet layer, so magnets can go under pins
 
 /* [Screws] */
-screw_pilot_d = 2.2;   // M2.5 x 4 mm screws cut their own thread; longer ones poke through
+screw_pilot_d = 2.2;   // M2.5 x 4 mm screws cut their own thread; pilots are relief_depth deep
 screw_wall    = 1.2;   // solid ring kept around each pilot hole
 
-plate_t      = floor_t + magnet_h + magnet_clear_h + top_skin;
+plate_t      = floor_t + magnet_h + magnet_clear_h + top_skin + relief_depth;
 magnet_cap_z = floor_t + magnet_h + magnet_clear_h;
 
-// Magnet centres. Checked against the relief pockets and plate edge for 10 mm magnets
-// with >= 1 mm of solid wall around each; re-check if you change magnet_d.
-magnet_pos = [[8, 24], [22, 8], [30, 42], [43, 28.5], [58, 40]];
+// Magnet centres: 4 x 3 grid. The magnets have their own layer below the pin pockets and
+// screw pilots, so only the plate edge limits where they go.
+magnet_pos = [for (y = [8, 26.67, 45.33]) for (x = [8, 24, 40, 56]) [x, y]];
 
 // Uno mounting holes used. The fourth hole (15.24, 50.8) is skipped: the header and
 // ICSP bodies leave only ~2 mm around it, too tight for a screw head.
@@ -81,8 +82,8 @@ module body() {
 }
 
 module relief_pockets()
-    translate([0, 0, floor_t])
-        linear_extrude(plate_t)
+    translate([0, 0, plate_t - relief_depth])
+        linear_extrude(relief_depth + 1)
             difference() {
                 union()
                     for (g = th_groups)
@@ -97,7 +98,7 @@ module magnet_pockets()
 
 module screw_pilots()
     for (s = screw_pos)
-        translate([s[0], s[1], floor_t]) cylinder(d = screw_pilot_d, h = plate_t, $fn = 24);
+        translate([s[0], s[1], plate_t - relief_depth]) cylinder(d = screw_pilot_d, h = relief_depth + 1, $fn = 24);
 
 difference() {
     body();
